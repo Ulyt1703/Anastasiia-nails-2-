@@ -7,7 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 // ================= НАЛАШТУВАННЯ TELEGRAM =================
 const TG_BOT_TOKEN = '9274641326:AAHiKv7uJGKWAxDo5Fd5p2TfOcrrRCG60Wk';
 const TG_CHAT_ID   = '6265638165';
-const TG_SECRET    = 'nails_secret_2026_key'; // Секретний ключ для захисту вебхука
+const TG_SECRET    = 'nails_secret_2026_key';
 
 // Дозволені часові слоти (мають збігатися з TIME_SLOTS у script.js)
 const ALLOWED_SLOTS = ['09:30', '11:00', '12:30', '14:00', '15:30', '17:00'];
@@ -18,7 +18,6 @@ function getPdo(): PDO {
         mkdir($dataDir, 0755, true);
     }
 
-    // Захищаємо папку з файлом SQLite від прямого завантаження через браузер
     $htaccess = $dataDir . '/.htaccess';
     if (!file_exists($htaccess)) {
         file_put_contents(
@@ -36,7 +35,6 @@ function getPdo(): PDO {
     $pdo->exec('PRAGMA busy_timeout = 5000;');
     $pdo->exec('PRAGMA journal_mode = WAL;');
 
-    // Автоматичне створення таблиці при першому запуску
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS bookings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -59,7 +57,7 @@ function getPdo(): PDO {
 
 function sendJson(array $data, int $status = 200): void {
     http_response_code($status);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }
 
@@ -67,27 +65,97 @@ function strLength(string $value): int {
     return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
 }
 
-function tgApiRequest(string $method, array $params): ?array {
-    if (TG_BOT_TOKEN === '' || str_starts_with(TG_BOT_TOKEN, 'ВСТАВ_')) {
-        return null;
+function tgApiRequest(string $method, array $params): array {
+    $token = trim(TG_BOT_TOKEN);
+    if ($token === '' || strpos($token, 'ВСТАВ_') === 0) {
+        return ['ok' => false, 'description' => 'Не вказано TG_BOT_TOKEN у bookingsCheck.php'];
     }
 
-    $ch = curl_init('https://api.telegram.org/bot' . TG_BOT_TOKEN . "/{$method}");
-    curl_setopt_array($ch, [
-        CURLOPT_POST           => true,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 8,
-        CURLOPT_POSTFIELDS     => $params,
-    ]);
-    $response = curl_exec($ch);
-    curl_close($ch);
+    $url = "https://api.telegram.org/bot{$token}/{$method}";
 
-    return $response ? json_decode($response, true) : null;
+    if (function_exists('curl_init')) {
+        $execCurl = static function (bool $verifySsl) use ($url, $params) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT        => 10,
+                CURLOPT_POSTFIELDS     => $params,
+                CURLOPT_SSL_VERIFYPEER => $verifySsl,
+                CURLOPT_SSL_VERIFYHOST => $verifySsl ? 2 : 0,
+            ]);
+            $response = curl_exec($ch);
+            $error    = curl_error($ch);
+            curl_close($ch);
+            return [$response, $error];
+        };
+
+        [$response, $error] = $execCurl(true);
+
+        if ($response === false) {
+            [$response, $error] = $execCurl(false);
+        }
+
+        if ($response === false) {
+            return ['ok' => false, 'description' => 'cURL error: ' . $error];
+        }
+
+        $decoded = json_decode((string)$response, true);
+        return is_array($decoded)
+            ? $decoded
+            : ['ok' => false, 'description' => 'Некоректна відповідь від Telegram: ' . $response];
+    }
+
+    $context = stream_context_create([
+        'http' => [
+            'method'        => 'POST',
+            'header'        => "Content-Type: application/x-www-form-urlencoded\r\n",
+            'content'       => http_build_query($params),
+            'timeout'       => 10,
+            'ignore_errors' => true,
+        ],
+        'ssl' => [
+            'verify_peer'      => false,
+            'verify_peer_name' => false,
+        ],
+    ]);
+
+    $response = @file_get_contents($url, false, $context);
+    if ($response === false) {
+        return ['ok' => false, 'description' => 'Не вдалося з’єднатися з api.telegram.org'];
+    }
+
+    $decoded = json_decode($response, true);
+    return is_array($decoded) ? $decoded : ['ok' => false, 'description' => $response];
 }
 
-$action = $_GET['action'] ?? '';
+$action = trim((string)($_GET['action'] ?? ''));
 
 try {
+    // 0. ТЕСТ ВІДПРАВКИ У TELEGRAM
+    if ($action === 'test_tg') {
+        $chatId = trim(TG_CHAT_ID);
+        if ($chatId === '' || strpos($chatId, 'ВСТАВ_') === 0) {
+            sendJson([
+                'ok'           => false,
+                'error'        => 'Вкажи свій числовий ID у константі TG_CHAT_ID',
+                'file_on_disk' => __FILE__,
+            ], 400);
+        }
+
+        $res = tgApiRequest('sendMessage', [
+            'chat_id'    => $chatId,
+            'text'       => "✅ <b>Тест підключення успішний!</b>\nБот Nails by Anastasia готовий приймати сповіщення про записи.",
+            'parse_mode' => 'HTML',
+        ]);
+
+        sendJson([
+            'telegram_ok'  => !empty($res['ok']),
+            'file_on_disk' => __FILE__,
+            'details'      => $res,
+        ], !empty($res['ok']) ? 200 : 500);
+    }
+
     // 1. ОТРИМАННЯ ЗАЙНЯТИХ ГОДИН НА КОНКРЕТНУ ДАТУ
     if ($action === 'slots' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $date = $_GET['date'] ?? '';
@@ -110,7 +178,7 @@ try {
     // 2. СТВОРЕННЯ НОВОГО БРОНЮВАННЯ
     if ($action === 'book' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $raw = file_get_contents('php://input');
-        $data = json_decode($raw, true) ?: $_POST;
+        $data = json_decode((string)$raw, true) ?: $_POST;
 
         $serviceTitle    = trim((string)($data['service_title'] ?? ''));
         $servicePrice    = trim((string)($data['service_price'] ?? ''));
@@ -158,7 +226,7 @@ try {
                 $lang,
             ]);
         } catch (PDOException $e) {
-            if ((string)$e->getCode() === '23000' || str_contains($e->getMessage(), 'UNIQUE')) {
+            if ((string)$e->getCode() === '23000' || strpos($e->getMessage(), 'UNIQUE') !== false) {
                 sendJson(['ok' => false, 'code' => 'SLOT_TAKEN'], 409);
             }
             throw $e;
@@ -166,7 +234,6 @@ try {
 
         $bookingId = (int)$pdo->lastInsertId();
 
-        // Сповіщення для адміністратора в Telegram
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
         $tgText  = "💅 <b>Новий запис #{$bookingId} • Nails by Anastasia</b>\n\n";
@@ -189,8 +256,8 @@ try {
             ]]
         ], JSON_UNESCAPED_UNICODE);
 
-        tgApiRequest('sendMessage', [
-            'chat_id'      => TG_CHAT_ID,
+        $tgResult = tgApiRequest('sendMessage', [
+            'chat_id'      => trim(TG_CHAT_ID),
             'text'         => $tgText,
             'parse_mode'   => 'HTML',
             'reply_markup' => $keyboard,
@@ -199,6 +266,8 @@ try {
         sendJson([
             'ok'         => true,
             'booking_id' => $bookingId,
+            'tg_sent'    => !empty($tgResult['ok']),
+            'tg_error'   => empty($tgResult['ok']) ? ($tgResult['description'] ?? 'Unknown error') : null,
         ]);
     }
 
@@ -208,7 +277,7 @@ try {
             sendJson(['error' => 'Forbidden'], 403);
         }
 
-        $update = json_decode(file_get_contents('php://input'), true);
+        $update = json_decode((string)file_get_contents('php://input'), true);
         if (!empty($update['callback_query'])) {
             $cb     = $update['callback_query'];
             $cbId   = $cb['id'];
@@ -220,7 +289,7 @@ try {
                 $del = $pdo->prepare('DELETE FROM bookings WHERE id = ?');
                 $del->execute([$id]);
 
-                $chatId = $cb['message']['chat']['id'] ?? TG_CHAT_ID;
+                $chatId = $cb['message']['chat']['id'] ?? trim(TG_CHAT_ID);
                 $msgId  = $cb['message']['message_id'] ?? null;
                 $oldTxt = $cb['message']['text'] ?? '';
 
@@ -244,7 +313,7 @@ try {
         sendJson(['ok' => true]);
     }
 
-    // 4. ОДНОРАЗОВА РЕЄСТРАЦІЯ ВЕБХУКА (відкрити в браузері після заливки на HTTPS-хостинг)
+    // 4. ОДНОРАЗОВА РЕЄСТРАЦІЯ ВЕБХУКА
     if ($action === 'set_webhook' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
         $host   = $_SERVER['HTTP_HOST'];
@@ -255,7 +324,12 @@ try {
         sendJson(['webhook_url' => $url, 'telegram_response' => $res]);
     }
 
-    sendJson(['error' => 'Unknown action'], 404);
+    sendJson([
+        'error'           => 'Unknown action',
+        'received_action' => $action,
+        'file_on_disk'    => __FILE__,
+        'hint'            => 'Додай до адреси ?action=test_tg',
+    ], 404);
 } catch (Throwable $e) {
     sendJson(['ok' => false, 'code' => 'SERVER_ERROR', 'message' => $e->getMessage()], 500);
 }

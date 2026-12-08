@@ -66,56 +66,457 @@ document.addEventListener('DOMContentLoaded', () => {
 
   reveals.forEach(el => revealObserver.observe(el));
 
-  // ================= 2. ПРАЙС-ЛИСТ =================
+  // ================= 2. ПРАЙС-ЛИСТ ТА ПРАВИЛА СТУДІЇ =================
+  const studioPoliciesData = {
+    nl: {
+      bookingTitle: "Annuleringsbeleid",
+      bookingSubtitle: "Lees dit zorgvuldig voordat je boekt:",
+      bookingItems: [
+        "Annuleren of verzetten dient minimaal 12 uur van tevoren te gebeuren.",
+        "Bij te late annulering of het niet verschijnen (no-show) wordt 100% van de behandeling in rekening gebracht."
+      ],
+      guaranteeTitle: "5 Dagen Garantie",
+      guaranteeSubtitle: "Wij bieden 5 dagen garantie na jouw afspraak.",
+      guaranteeItems: [
+        "Voldoet iets niet aan het verwachte resultaat, dan zorgen wij voor een kosteloze correctie.",
+        "Neem binnen 5 dagen contact met ons op en stuur een foto ter beoordeling."
+      ],
+      notCoveredTitle: "Niet gedekt",
+      notCoveredSubtitle: "De garantie is niet van toepassing indien:",
+      notCoveredItems: [
+        "De nazorginstructies niet zijn opgevolgd",
+        "Externe factoren het resultaat hebben beïnvloed",
+        "De klant van gedachten is veranderd over het resultaat",
+        "Het werk is aangepast door een andere specialist",
+        "Er meer dan 5 dagen zijn verstreken"
+      ],
+      footerNote: "Bedankt voor je begrip",
+      modalSummary: "Lees voor het boeken: annuleringsbeleid (12u) & 5 dagen garantie"
+    },
+    en: {
+      bookingTitle: "Booking Policy",
+      bookingSubtitle: "Please read before booking:",
+      bookingItems: [
+        "Cancellations or rescheduling must be made at least 12 hours in advance.",
+        "Late cancellations or no-shows will be charged 100% of the service."
+      ],
+      guaranteeTitle: "5-Day Guarantee",
+      guaranteeSubtitle: "We offer a 5-day guarantee after your appointment.",
+      guaranteeItems: [
+        "If something doesn’t meet the expected result, we provide a free adjustment.",
+        "Please contact us within 5 days and send a photo for evaluation."
+      ],
+      notCoveredTitle: "Not Covered",
+      notCoveredSubtitle: "The guarantee does not apply if:",
+      notCoveredItems: [
+        "Aftercare instructions were not followed",
+        "External factors affected the result",
+        "The client changed their mind about the result",
+        "Work was modified by another specialist",
+        "More than 5 days have passed"
+      ],
+      footerNote: "Thank you for your understanding",
+      modalSummary: "Please read before booking: 12h cancellation policy & 5-day guarantee"
+    },
+    ua: {
+      bookingTitle: "Правила запису",
+      bookingSubtitle: "Будь ласка, ознайомтеся перед бронюванням:",
+      bookingItems: [
+        "Скасування або перенесення запису можливе щонайменше за 12 годин до візиту.",
+        "У разі пізнього скасування або неявки (no-show) стягується 100% вартості послуги."
+      ],
+      guaranteeTitle: "Гарантія 5 днів",
+      guaranteeSubtitle: "Ми надаємо гарантію 5 днів після вашого візиту.",
+      guaranteeItems: [
+        "Якщо результат не відповідає очікуваному, ми безкоштовно виконаємо корекцію.",
+        "Зв’яжіться з нами протягом 5 днів та надішліть фото для оцінки."
+      ],
+      notCoveredTitle: "Гарантія не поширюється",
+      notCoveredSubtitle: "Гарантія не діє, якщо:",
+      notCoveredItems: [
+        "Не дотримувалися рекомендації щодо догляду",
+        "На результат вплинули зовнішні фактори",
+        "Клієнт змінив думку щодо обраного результату",
+        "Роботу змінював або коригував інший майстер",
+        "Минуло більше 5 днів"
+      ],
+      footerNote: "Дякуємо за розуміння",
+      modalSummary: "Ознайомтеся перед записом: перенесення за 12 год та гарантія 5 днів"
+    }
+  };
+
   const pricelistData = [
     {
-      category: { nl: "Categorie 01", en: "Category 01", ua: "Категорія 01" },
+      category: { nl: "Manicure", en: "Manicure", ua: "Манікюр" },
+      notes: {
+        nl: {
+          title: "Extra Verzorging",
+          items: [
+            "Elke behandeling wordt afgesloten met verzorgende en hydraterende mousse, handcrème en nagelriemolie om de huid en nagelriemen optimaal te verzorgen.",
+            "De aangegeven behandeltijden zijn indicatief en kunnen variëren afhankelijk van de conditie van de nagels en de complexiteit van de behandeling.",
+            "Nageldesign wordt apart berekend boven op de prijs van de gekozen behandeling."
+          ]
+        },
+        en: {
+          title: "Aftercare",
+          items: [
+            "Every treatment is finished with moisturising foam or hand cream and cuticle oil to nourish and hydrate the skin and cuticles.",
+            "All treatment durations are approximate and may vary depending on the condition of the nails and the complexity of the service.",
+            "Nail design is charged in addition to the selected manicure or nail extension service."
+          ]
+        },
+        ua: {
+          title: "Додатковий догляд",
+          items: [
+            "Кожна процедура завершується зволоженням шкіри рук та кутикули за допомогою професійної пінки, крему та олійки для кутикули.",
+            "Зазначений час є орієнтовним і може змінюватися залежно від стану нігтів та складності роботи.",
+            "Вартість дизайну додається до вартості основної процедури."
+          ]
+        }
+      },
+      importantNotice: {
+        nl: {
+          title: "Belangrijke Mededeling",
+          paragraphs: [
+            "In onze studio gebruiken wij geen acryl vanwege de mogelijke negatieve effecten op de gezondheid van de natuurlijke nagels en de gezondheid van zowel onze klanten als nagelstylisten.",
+            "In plaats daarvan gebruiken wij polygel als alternatief voor nagelverlengingen.",
+            "Het verwijderen van bestaande acrylnagels is mogelijk bij het boeken van een nieuwe nagelverlenging in onze studio, tegen een toeslag van €10."
+          ]
+        },
+        en: {
+          title: "Important Notice",
+          paragraphs: [
+            "At our studio, we do not use acrylic due to its potential negative effects on nail health and the health of both our clients and nail technicians.",
+            "Instead, we use polygel as an alternative for nail extensions.",
+            "Removal of existing acrylic is available when booking a new nail extension service at our studio, with an additional fee of €10."
+          ]
+        },
+        ua: {
+          title: "Важливо!",
+          paragraphs: [
+            "У нашій студії ми не використовуємо акрил через потенційний негативний вплив на здоров’я нігтів, майстра та клієнта.",
+            "Для нарощування ми використовуємо полігель — сучасну альтернативу акрилу.",
+            "Зняття акрилового матеріалу можливе при бронюванні нового нарощування в нашій студії з додатковою оплатою 10 €."
+          ]
+        }
+      },
       items: [
+        // --- MANICURE ---
         {
-          title: { nl: "Behandeling 01", en: "Treatment 01", ua: "Послуга 01" },
-          note: { nl: "Korte toevoeging (optioneel)", en: "Short note (optional)", ua: "Коротке уточнення (необов'язково)" },
-          duration: "-- min",
-          price: "€ --"
+          group: { nl: "Manicure", en: "Manicure", ua: "Манікюр" },
+          title: {
+            nl: "Manicure met Gellak / BIAB",
+            en: "Manicure with Gel Polish / BIAB",
+            ua: "Гігієнічний манікюр з покриттям гель-лаком / BIAB"
+          },
+          note: {
+            nl: "Combi-manicure met behulp van een elektrische frees en het knippen van de nagelriemen. Inclusief het vijlen van de nagels in de gewenste vorm, voorbereiding van de nagelplaat en het aanbrengen van gellak of BIAB met egalisatie.",
+            en: "Combined manicure using an e-file and cuticle trimming. Includes nail shaping, nail plate preparation and application of gel polish or BIAB with nail levelling.",
+            ua: "Комбінований манікюр із використанням фрезера та обрізанням кутикули. Надання нігтям бажаної форми, підготовка нігтьової пластини, нанесення гель-лаку або BIAB з вирівнюванням."
+          },
+          duration: { nl: "1 uur en 30 minuten", en: "1 hour 30 minutes", ua: "1 год 30 хв" },
+          price: { nl: "€70", en: "€70", ua: "70 €" }
         },
         {
-          title: { nl: "Behandeling 02", en: "Treatment 02", ua: "Послуга 02" },
-          duration: "-- min",
-          price: "€ --"
+          group: { nl: "Manicure", en: "Manicure", ua: "Манікюр" },
+          title: {
+            nl: "Manicure zonder Lak",
+            en: "Manicure without Polish",
+            ua: "Гігієнічний манікюр без покриття"
+          },
+          note: {
+            nl: "Combi-manicure inclusief het verzorgen van de nagelriemen met een elektrische frees en het knippen ervan met een schaartje of nagelriemtang. Inclusief het vijlen van de nagels in de gewenste vorm en het zorgvuldig voorbereiden van de natuurlijke nagelplaat.",
+            en: "Combined manicure including e-file cuticle work and cuticle trimming with scissors or nippers, nail shaping and gentle preparation of the natural nail plate.",
+            ua: "Комбінована обробка кутикули фрезером та ножицями/кусачками, надання нігтям бажаної форми та делікатна обробка нігтьової пластини."
+          },
+          duration: { nl: "45–50 minuten", en: "45–50 minutes", ua: "45–50 хв" },
+          price: { nl: "€55", en: "€55", ua: "55 €" }
         },
         {
-          title: { nl: "Behandeling 03", en: "Treatment 03", ua: "Послуга 03" },
-          duration: "-- min",
-          price: "€ --"
+          group: { nl: "Manicure", en: "Manicure", ua: "Манікюр" },
+          title: {
+            nl: "Extra Nagelversteviging met Base / Buildergel",
+            en: "Additional Nail Strengthening with Base / Builder Gel",
+            ua: "Додаткове укріплення базою / гелем"
+          },
+          note: {
+            nl: "Extra versteviging van de natuurlijke nagels voor meer stevigheid en een betere duurzaamheid van de manicure.",
+            en: "Additional strengthening of natural nails to improve their strength and enhance the durability of the manicure.",
+            ua: "Додаткове укріплення натуральних нігтів для підвищення їхньої міцності та стійкості покриття."
+          },
+          duration: { nl: "+10 minuten", en: "+10 minutes", ua: "10 хв" },
+          price: { nl: "+€10", en: "+€10", ua: "+10 €" }
         },
         {
-          title: { nl: "Behandeling 04", en: "Treatment 04", ua: "Послуга 04" },
-          duration: "-- min",
-          price: "€ --"
+          group: { nl: "Manicure", en: "Manicure", ua: "Манікюр" },
+          title: {
+            nl: "Verwijderen van Product van een Andere Nagelstylist / Salon (zonder manicure)",
+            en: "Removal of Product Applied by Another Nail Technician / Salon (without a manicure)",
+            ua: "Зняття покриття іншого майстра / салону без подальшого манікюру"
+          },
+          note: {
+            nl: "Een aparte behandeling voor het verwijderen van product dat door een andere nagelstylist of salon is aangebracht, zonder aansluitende manicure.",
+            en: "A separate removal service for product applied by another nail technician or salon, without a manicure.",
+            ua: "Окрема процедура зняття матеріалу, нанесеного в іншому салоні або іншим майстром, без виконання манікюру."
+          },
+          duration: { nl: "15 minuten", en: "15 minutes", ua: "15 хв" },
+          price: { nl: "€15", en: "€15", ua: "15 €" }
+        },
+        {
+          group: { nl: "Manicure", en: "Manicure", ua: "Манікюр" },
+          title: {
+            nl: "Verwijderen van Product van een Andere Nagelstylist / Salon (in combinatie met een manicure)",
+            en: "Removal of Product Applied by Another Nail Technician / Salon (when booked with a manicure)",
+            ua: "Зняття покриття іншого майстра / салону при записі на манікюр"
+          },
+          note: {
+            nl: "Een gereduceerd tarief voor het verwijderen van product wanneer je tegelijkertijd een manicure bij onze studio boekt. De €5 wordt boven op de prijs van de gekozen manicure gerekend.",
+            en: "A reduced removal fee when booking a manicure at our studio. The €5 removal fee is added to the price of your chosen manicure service.",
+            ua: "Доплата за зняття чужого покриття при записі на манікюр у нашій студії. 5 € додаються до вартості обраного манікюру."
+          },
+          duration: { nl: "+15 minuten", en: "+15 minutes", ua: "+15 хв" },
+          price: { nl: "+€5", en: "+€5", ua: "+5 €" }
+        },
+        {
+          group: { nl: "Manicure", en: "Manicure", ua: "Манікюр" },
+          title: {
+            nl: "Reparatie van Eén Nagel",
+            en: "Repair of One Nail",
+            ua: "Ремонт одного нігтика"
+          },
+          note: {
+            nl: "Het herstellen van een beschadigde nagel met geschikt modellerend materiaal en het terugbrengen van de oorspronkelijke vorm.",
+            en: "Repair of a damaged nail using a suitable builder product to restore its shape.",
+            ua: "Відновлення пошкодженого нігтя з використанням моделюючого матеріалу та відновленням його форми."
+          },
+          duration: { nl: "5 minuten", en: "5 minutes", ua: "5 хв" },
+          price: { nl: "€2", en: "€2", ua: "2 €" }
+        },
+
+        // --- NAGELDESIGN ---
+        {
+          group: { nl: "Nageldesign", en: "Nail Design", ua: "Дизайн" },
+          title: {
+            nl: "French Design",
+            en: "French Design",
+            ua: "Френч"
+          },
+          note: {
+            nl: "Een klassiek of modern French design.",
+            en: "Classic or modern French manicure design.",
+            ua: "Класичний або сучасний французький дизайн."
+          },
+          duration: { nl: "+15 minuten", en: "+15 minutes", ua: "+15 хв" },
+          price: { nl: "€10", en: "€10", ua: "10 €" }
+        },
+        {
+          group: { nl: "Nageldesign", en: "Nail Design", ua: "Дизайн" },
+          title: {
+            nl: "Nageldesign (1–3 Nagels)",
+            en: "Nail Design (1–3 Nails)",
+            ua: "Дизайн (1–3 нігтики)"
+          },
+          note: {
+            nl: "Decoratieve details, nail art en persoonlijke accenten op 1 tot 3 nagels.",
+            en: "Decorative details, nail art and individual accents on 1–3 selected nails.",
+            ua: "Декоративні елементи, малюнки та індивідуальні акценти на вибраних нігтях."
+          },
+          duration: { nl: "+15 minuten", en: "+15 minutes", ua: "+15 хв" },
+          price: { nl: "€10", en: "€10", ua: "10 €" }
+        },
+        {
+          group: { nl: "Nageldesign", en: "Nail Design", ua: "Дизайн" },
+          title: {
+            nl: "Nageldesign (Alle Nagels)",
+            en: "Nail Design (All Nails)",
+            ua: "Дизайн на всіх нігтиках"
+          },
+          note: {
+            nl: "Een persoonlijk design op alle nagels met decoratieve elementen en unieke details.",
+            en: "Custom nail art on all nails, using decorative elements and individual design details.",
+            ua: "Індивідуальне оформлення всіх нігтів із використанням декоративних елементів та дизайнерських рішень."
+          },
+          duration: { nl: "+30 minuten", en: "+30 minutes", ua: "+30 хв" },
+          price: { nl: "€15", en: "€15", ua: "15 €" }
+        },
+
+        // --- NAGELVERLENGING ---
+        {
+          group: { nl: "Nagelverlenging", en: "Nail Extensions", ua: "Нарощування нігтів" },
+          title: {
+            nl: "Nagelverlenging – Lengte S",
+            en: "Nail Extensions – S Length",
+            ua: "Нарощування довжина S"
+          },
+          note: {
+            nl: "Inclusief combi-manicure, het verlengen en modelleren van de nagels met de juiste nagelarchitectuur, de gewenste lengte en vorm, en het aanbrengen van een kleur.",
+            en: "Includes a combined manicure, nail extensions with proper structure and architecture, your chosen length and shape, and colour application.",
+            ua: "Комбінований манікюр, моделювання нігтів із побудовою правильної архітектури, створення бажаної довжини та форми, нанесення кольорового покриття."
+          },
+          duration: { nl: "2–2,5 uur", en: "2–2.5 hours", ua: "2–2,5 год" },
+          price: { nl: "vanaf €80", en: "from €80", ua: "від 80 €" }
+        },
+        {
+          group: { nl: "Nagelverlenging", en: "Nail Extensions", ua: "Нарощування нігтів" },
+          title: {
+            nl: "Nagelverlenging – Lengte M",
+            en: "Nail Extensions – M Length",
+            ua: "Нарощування довжина M"
+          },
+          note: {
+            nl: "Inclusief combi-manicure, het verlengen van de nagels op medium lengte, het opbouwen van de juiste nagelarchitectuur, het creëren van de gewenste vorm en het aanbrengen van een kleur.",
+            en: "Includes a combined manicure, medium-length nail extensions, proper nail architecture, your chosen shape and colour application.",
+            ua: "Комбінований манікюр, моделювання нігтів середньої довжини, побудова архітектури, створення форми та нанесення кольорового покриття."
+          },
+          duration: { nl: "2–2,5 uur", en: "2–2.5 hours", ua: "2–2,5 год" },
+          price: { nl: "vanaf €85", en: "from €85", ua: "від 85 €" }
+        },
+        {
+          group: { nl: "Nagelverlenging", en: "Nail Extensions", ua: "Нарощування нігтів" },
+          title: {
+            nl: "Nagelverlenging – Lengte L",
+            en: "Nail Extensions – L Length",
+            ua: "Нарощування довжина L"
+          },
+          note: {
+            nl: "Inclusief combi-manicure, het verlengen van lange nagels met een zorgvuldig opgebouwde nagelarchitectuur, de gewenste vorm en het aanbrengen van een kleur.",
+            en: "Includes a combined manicure, long nail extensions with carefully constructed architecture, your chosen shape and colour application.",
+            ua: "Комбінований манікюр, моделювання довгих нігтів із побудовою правильної архітектури, створення форми та нанесення кольорового покриття."
+          },
+          duration: { nl: "2,5–3 uur", en: "2.5–3 hours", ua: "2,5–3 год" },
+          price: { nl: "vanaf €90", en: "from €90", ua: "від 90 €" }
+        },
+
+        // --- OPVULLEN VAN NAGELS ---
+        {
+          group: { nl: "Opvullen van Nagels", en: "Nail Infills", ua: "Корекція нарощування" },
+          title: {
+            nl: "Opvullen – Lengte S",
+            en: "Nail Infill – S Length",
+            ua: "Корекція довжина S"
+          },
+          note: {
+            nl: "Verwijderen van de oude kleur, combi-manicure, correctie van de nagelarchitectuur en lengte, herstel van de vorm en het aanbrengen van een nieuwe kleur.",
+            en: "Removal of the old colour, combined manicure, correction of nail architecture and length, reshaping and application of a new colour.",
+            ua: "Зняття старого покриття, комбінований манікюр, корекція архітектури та довжини, відновлення форми й нанесення нового кольорового покриття."
+          },
+          duration: { nl: "1,5–2 uur", en: "1.5–2 hours", ua: "1,5–2 год" },
+          price: { nl: "vanaf €70", en: "from €70", ua: "від 70 €" }
+        },
+        {
+          group: { nl: "Opvullen van Nagels", en: "Nail Infills", ua: "Корекція нарощування" },
+          title: {
+            nl: "Opvullen – Lengte M",
+            en: "Nail Infill – M Length",
+            ua: "Корекція довжина M"
+          },
+          note: {
+            nl: "Verwijderen van de oude kleur, combi-manicure, correctie van de nagelarchitectuur, lengte en vorm, en het aanbrengen van een nieuwe kleur.",
+            en: "Removal of the old colour, combined manicure, correction of nail architecture, length and shape, and application of a new colour.",
+            ua: "Зняття старого покриття, комбінований манікюр, корекція архітектури, довжини та форми, нанесення нового кольорового покриття."
+          },
+          duration: { nl: "1,5–2 uur", en: "1.5–2 hours", ua: "1,5–2 год" },
+          price: { nl: "vanaf €75", en: "from €75", ua: "від 75 €" }
+        },
+        {
+          group: { nl: "Opvullen van Nagels", en: "Nail Infills", ua: "Корекція нарощування" },
+          title: {
+            nl: "Opvullen – Lengte L",
+            en: "Nail Infill – L Length",
+            ua: "Корекція довжина L"
+          },
+          note: {
+            nl: "Verwijderen van de oude kleur, combi-manicure, correctie van de nagelarchitectuur en lengte, herstel van de vorm en het aanbrengen van een nieuwe kleur.",
+            en: "Removal of the old colour, combined manicure, correction of nail architecture and length, reshaping and application of a new colour.",
+            ua: "Зняття старого покриття, комбінований манікюр, корекція архітектури та довжини, відновлення форми й нанесення нового кольорового покриття."
+          },
+          duration: { nl: "2–2,5 uur", en: "2–2.5 hours", ua: "2–2,5 год" },
+          price: { nl: "vanaf €80", en: "from €80", ua: "від 80 €" }
         }
       ]
     },
     {
-      category: { nl: "Categorie 02", en: "Category 02", ua: "Категорія 02" },
+      category: { nl: "Pedicure", en: "Pedicure", ua: "Педикюр" },
+      notes: {
+        nl: {
+          title: "Extra Verzorging",
+          items: [
+            "Elke behandeling wordt afgesloten met verzorgende, hydraterende mousse voor de voeten en nagelriemolie om de huid en nagelriemen te verzorgen."
+          ]
+        },
+        en: {
+          title: "Extra Care",
+          items: [
+            "Every treatment is finished with moisturising foam for the feet and cuticle oil to nourish and hydrate the skin and cuticles."
+          ]
+        },
+        ua: {
+          title: "Додатковий догляд",
+          items: [
+            "Кожна процедура завершується нанесенням зволожувальної пінки для догляду за шкірою стоп та олійки для кутикули."
+          ]
+        }
+      },
       items: [
         {
-          title: { nl: "Behandeling 01", en: "Treatment 01", ua: "Послуга 01" },
-          duration: "-- min",
-          price: "€ --"
+          group: { nl: "Pedicure", en: "Pedicure", ua: "Педикюр" },
+          title: {
+            nl: "Pedicure zonder Gellak",
+            en: "Pedicure without Gel Polish",
+            ua: "Гігієнічний педикюр без покриття"
+          },
+          note: {
+            nl: "Verzorging van de nagels, vijlen in de gewenste vorm, gecombineerde nagelriemverzorging en verzorging van de natuurlijke nagelplaat.",
+            en: "Nail care, shaping, combined cuticle treatment and care of the natural nail plate.",
+            ua: "Обробка нігтів, надання бажаної форми, комбінована обробка кутикули та догляд за нігтьовою пластиною."
+          },
+          duration: { nl: "45 minuten", en: "45 minutes", ua: "45 хв" },
+          price: { nl: "€60", en: "€60", ua: "60 €" }
         },
         {
-          title: { nl: "Behandeling 02", en: "Treatment 02", ua: "Послуга 02" },
-          duration: "-- min",
-          price: "€ --"
-        }
-      ]
-    },
-    {
-      category: { nl: "Categorie 03", en: "Category 03", ua: "Категорія 03" },
-      items: [
+          group: { nl: "Pedicure", en: "Pedicure", ua: "Педикюр" },
+          title: {
+            nl: "Pedicure met Gellak",
+            en: "Pedicure with Gel Polish",
+            ua: "Гігієнічний педикюр з покриттям"
+          },
+          note: {
+            nl: "Verzorging van de nagels en nagelriemen, vijlen in de gewenste vorm, voorbereiding van de nagelplaat en het aanbrengen van gellak.",
+            en: "Nail and cuticle care, nail shaping, preparation of the nail plate and application of gel polish.",
+            ua: "Обробка нігтів і кутикули, надання форми, підготовка нігтьової пластини та нанесення гель-лаку."
+          },
+          duration: { nl: "1 uur en 20 minuten", en: "1 hour 20 minutes", ua: "1 год 20 хв" },
+          price: { nl: "€70", en: "€70", ua: "70 €" }
+        },
         {
-          title: { nl: "Extra Optie 01", en: "Extra Option 01", ua: "Додаткова опція 01" },
-          duration: "-- min",
-          price: "€ --"
+          group: { nl: "Pedicure", en: "Pedicure", ua: "Педикюр" },
+          title: {
+            nl: "Extra Voetverzorging",
+            en: "Additional Foot Care",
+            ua: "Додаткова обробка стоп"
+          },
+          note: {
+            nl: "Machinale behandeling van de voeten met een speciale pedicureschijf om eelt en ruwe huid te verwijderen en de voeten glad en zacht te maken.",
+            en: "E-file foot treatment using a special pedicure disc to remove rough, hardened skin and leave the feet feeling smooth.",
+            ua: "Апаратна обробка стоп за допомогою спеціального педикюрного диска для видалення огрубілої шкіри та надання стопам гладкості."
+          },
+          duration: { nl: "+10 minuten", en: "+10 minutes", ua: "+10 хв" },
+          price: { nl: "+€10", en: "+€10", ua: "+10 €" }
+        },
+        {
+          group: { nl: "Pedicure", en: "Pedicure", ua: "Педикюр" },
+          title: {
+            nl: "French Design",
+            en: "French Design",
+            ua: "Френч-дизайн"
+          },
+          note: {
+            nl: "Klassiek French design op de teennagels.",
+            en: "Classic French nail design.",
+            ua: "Класичний французький дизайн."
+          },
+          duration: { nl: "+15 minuten", en: "+15 minutes", ua: "+15 хв" },
+          price: { nl: "+€10", en: "+€10", ua: "+10 €" }
         }
       ]
     }
@@ -144,20 +545,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     "Onze Expertise": { en: "Our Expertise", ua: "Наша експертиза" },
     "Populaire Behandelingen": { en: "Popular Treatments", ua: "Популярні послуги" },
-    "Hygiënische manicure & Gellak / BIAB-coating": { en: "Hygienic manicure & Gel polish / BIAB coating", ua: "Гігієнічний манікюр & гель-лак / покриття BIAB" },
-    "Natuurlijke versteviging van de nagels met een langdurige, elegante glans en perfecte vormgeving.": {
-      en: "Natural nail strengthening with a long-lasting, elegant shine and impeccable shaping.",
-      ua: "Природне зміцнення нігтів зі стійким, елегантним блиском та бездоганною формою."
+    "Hygiënische manicure & Gellak / BIAB-coating": {
+      en: "Hygienic manicure & Gel polish / BIAB coating",
+      ua: "Гігієнічний манікюр & гель-лак / покриття BIAB"
     },
-    "Pedicure & Gelnagellak coating": { en: "Pedicure & Gel Nail Polish Coating", ua: "Педикюр та покриття гель-лаком" },
-    "Strakke nagelverlenging op maat met aandacht voor anatomie, comfort en een verfijnde afwerking.": {
-      en: "Sleek, custom nail extensions crafted with attention to anatomy, comfort, and a refined finish.",
-      ua: "Витончене нарощування нігтів з урахуванням анатомії, комфорту та бездоганного фінішу."
+    "Zorgvuldige verzorging van de nagelriemen en natuurlijke versteviging met BIAB of gellak voor een langdurige, elegante glans.": {
+      en: "Meticulous cuticle care and natural nail strengthening with BIAB or gel polish for a long-lasting, elegant shine.",
+      ua: "Ретельний догляд за кутикулою та природне зміцнення нігтів BIAB або гель-лаком для стійкого, елегантного блиску."
     },
-    "Nagelverlenging": { en: "Nail extension", ua: "Нарощування нігтів" },
-    "Complete verzorging van de voeten inclusief scrub, voedend masker en gellak naar keuze.": {
-      en: "Complete foot care including exfoliating scrub, nourishing mask, and gel polish of your choice.",
-      ua: "Комплексний догляд за стопами, включаючи скраб, живильну маску та покриття гель-лаком на вибір."
+    "Pedicure & Gelnagellak coating": {
+      en: "Pedicure & Gel Nail Polish Coating",
+      ua: "Педикюр та покриття гель-лаком"
+    },
+    "Professionele voet- en nagelverzorging met een strakke afwerking in gellak naar keuze voor verzorgde, zachte voeten.": {
+      en: "Professional foot and nail care finished with a sleek gel polish of your choice for soft, well-groomed feet.",
+      ua: "Професійний догляд за стопами та нігтями з бездоганним покриттям гель-лаком на вибір для доглянутих і ніжних ніжок."
+    },
+    "Nagelverlenging": {
+      en: "Nail extension",
+      ua: "Нарощування нігтів"
+    },
+    "Strakke verlenging op maat met oog voor natuurlijke anatomie, draagcomfort en een verfijnde, duurzame afwerking.": {
+      en: "Sleek, custom-tailored nail extensions crafted with attention to natural anatomy, comfort, and a refined, durable finish.",
+      ua: "Витончене нарощування на замовлення з урахуванням природної анатомії, комфорту та стійкого, бездоганного фінішу."
     },
 
     "Tarieven": { en: "Rates", ua: "Тарифи" },
@@ -184,6 +594,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= 4. РЕНДЕР ПРАЙСУ ТА ПЕРЕМИКАННЯ МОВ =================
   let activeTabIndex = 0;
 
+  function getItemPrice(item, lang) {
+    if (!item || !item.price) return '';
+    return typeof item.price === 'object' ? (item.price[lang] || item.price.nl) : item.price;
+  }
+
+  function getItemDuration(item, lang) {
+    if (!item || !item.duration) return '';
+    return typeof item.duration === 'object' ? (item.duration[lang] || item.duration.nl) : item.duration;
+  }
+
   function renderPricelist(lang) {
     const container = document.getElementById('pricelist-container');
     if (!container) return;
@@ -194,27 +614,107 @@ document.addEventListener('DOMContentLoaded', () => {
       </button>
     `).join('');
 
-    const panelsHtml = pricelistData.map((cat, idx) => `
-      <div class="tab-panel ${idx === activeTabIndex ? 'active' : ''}">
-        <div class="price-grid">
-          ${cat.items.map(item => `
-            <div class="price-row">
-              <div class="price-row__top">
-                <span class="price-row__title">${item.title[lang] || item.title.nl}</span>
-                ${item.duration ? `<span class="price-row__duration">${item.duration}</span>` : ''}
-                <span class="price-row__line"></span>
-                <span class="price-row__price">${item.price}</span>
-              </div>
-              ${item.note ? `<p class="price-row__note">${item.note[lang] || item.note.nl}</p>` : ''}
-            </div>
-          `).join('')}
+    const panelsHtml = pricelistData.map((cat, idx) => {
+      const groups = [];
+      cat.items.forEach(item => {
+        const gTitle = item.group ? (item.group[lang] || item.group.nl) : '';
+        let grp = groups.find(g => g.title === gTitle);
+        if (!grp) {
+          grp = { title: gTitle, items: [] };
+          groups.push(grp);
+        }
+        grp.items.push(item);
+      });
+
+      const groupsHtml = groups.map(grp => `
+        <div class="price-group">
+          ${grp.title ? `<h3 class="price-group__title">${grp.title}</h3>` : ''}
+          <div class="price-grid">
+            ${grp.items.map(item => {
+              const dur = getItemDuration(item, lang);
+              const prc = getItemPrice(item, lang);
+              return `
+                <div class="price-row">
+                  <div class="price-row__top">
+                    <span class="price-row__title">${item.title[lang] || item.title.nl}</span>
+                    ${dur ? `<span class="price-row__duration">${dur}</span>` : ''}
+                    <span class="price-row__line"></span>
+                    <span class="price-row__price">${prc}</span>
+                  </div>
+                  ${item.note ? `<p class="price-row__note">${item.note[lang] || item.note.nl}</p>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="tab-panel ${idx === activeTabIndex ? 'active' : ''}">
+          ${groupsHtml}
+        </div>
+      `;
+    }).join('');
+
+    const activeCat = pricelistData[activeTabIndex] || pricelistData[0];
+
+    const notesObj = activeCat.notes ? (activeCat.notes[lang] || activeCat.notes.nl) : null;
+    const notesHtml = notesObj ? `
+      <div class="pricelist__notes">
+        <h4 class="pricelist__notes-title">${notesObj.title}</h4>
+        <ul class="pricelist__notes-list">
+          ${notesObj.items.map(text => `<li>${text}</li>`).join('')}
+        </ul>
+      </div>
+    ` : '';
+
+    const impObj = activeCat.importantNotice ? (activeCat.importantNotice[lang] || activeCat.importantNotice.nl) : null;
+    const importantHtml = impObj ? `
+      <div class="pricelist__important">
+        <h4 class="pricelist__important-title">${impObj.title}</h4>
+        <div class="pricelist__important-body">
+          ${impObj.paragraphs.map(p => `<p>${p}</p>`).join('')}
         </div>
       </div>
-    `).join('');
+    ` : '';
+
+    const pol = studioPoliciesData[lang] || studioPoliciesData.nl;
+    const policiesHtml = `
+      <div class="pricelist__policies">
+        <div class="policy-card">
+          <h4 class="policy-card__title">${pol.bookingTitle}</h4>
+          <p class="policy-card__subtitle">${pol.bookingSubtitle}</p>
+          <ul class="policy-card__list">
+            ${pol.bookingItems.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="policy-card">
+          <h4 class="policy-card__title">${pol.guaranteeTitle}</h4>
+          <p class="policy-card__subtitle">${pol.guaranteeSubtitle}</p>
+          <ul class="policy-card__list">
+            ${pol.guaranteeItems.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+
+          <hr class="policy-card__divider" />
+
+          <h5 class="policy-card__subhead">${pol.notCoveredTitle}</h5>
+          <p class="policy-card__subtitle">${pol.notCoveredSubtitle}</p>
+          <ul class="policy-card__list policy-card__list--muted">
+            ${pol.notCoveredItems.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+
+          <p class="policy-card__footer">${pol.footerNote}</p>
+        </div>
+      </div>
+    `;
 
     container.innerHTML = `
       <div class="tabs__nav">${tabsHtml}</div>
       <div class="tabs__content">${panelsHtml}</div>
+      ${notesHtml}
+      ${importantHtml}
+      ${policiesHtml}
     `;
 
     container.querySelectorAll('.tab-btn').forEach(btn => {
@@ -244,7 +744,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const langButtons = document.querySelectorAll('.lang-btn');
 
-  // ================= 5. РЕАЛЬНЕ ОНЛАЙН-БРОНЮВАННЯ (PHP + MySQL + Telegram) =================
+  // ================= 5. РЕАЛЬНЕ ОНЛАЙН-БРОНЮВАННЯ =================
   const API_URL = "./bookingsCheck.php";
   const SALON_WHATSAPP = "312345678"; // <-- Впиши реальний номер телефону салону без "+"
   const TIME_SLOTS = ["09:30", "11:00", "12:30", "14:00", "15:30", "17:00"];
@@ -360,7 +860,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let bkItemIdx = 0;
   let selectedDateIdx = 0;
   let selectedTimeStr = "";
-  let bookedSlotsCache = {}; // { "2026-11-24": ["11:00", "14:00"] }
+  let bookedSlotsCache = {};
 
   function toLocalIsoDate(dateObj) {
     const y = dateObj.getFullYear();
@@ -388,7 +888,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'long' }).format(dateObj);
   }
 
-  // Завантаження актуальних зайнятих годин із MySQL через api.php
   async function loadBookedSlotsForDate(dateIso) {
     const timesContainer = document.getElementById('bk-times');
     timesContainer?.classList.add('is-loading-slots');
@@ -434,6 +933,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateBookingUI(lang) {
     if (!modal) return;
     const t = bookingText[lang] || bookingText.nl;
+    const pol = studioPoliciesData[lang] || studioPoliciesData.nl;
     const locale = lang === 'ua' ? 'uk-UA' : (lang === 'en' ? 'en-GB' : 'nl-NL');
 
     document.getElementById('bk-eyebrow').textContent = t.eyebrow;
@@ -459,7 +959,27 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('bk-done-close-btn').textContent = t.doneBtn;
     document.getElementById('bk-whatsapp-btn').textContent = t.waOptBtn;
 
-    // 1. Рендер категорій-пігулок
+    // Вставка нагадування про правила запису та гарантію на кроці 3
+    const step3Pane = document.querySelector('.bk-pane[data-step-pane="3"]');
+    const submitEl = document.getElementById('bk-submit');
+    if (step3Pane && submitEl) {
+      let reminderEl = document.getElementById('bk-policy-reminder');
+      if (!reminderEl) {
+        reminderEl = document.createElement('details');
+        reminderEl.id = 'bk-policy-reminder';
+        reminderEl.className = 'bk-policy-reminder';
+        const anchor = submitEl.closest('.bk-actions') || submitEl;
+        anchor.parentNode.insertBefore(reminderEl, anchor);
+      }
+      reminderEl.innerHTML = `
+        <summary>${pol.modalSummary}</summary>
+        <div class="bk-policy-reminder__content">
+          ${pol.bookingItems.map(item => `<div>• ${item}</div>`).join('')}
+          ${pol.guaranteeItems.map(item => `<div>• ${item}</div>`).join('')}
+        </div>
+      `;
+    }
+
     const catContainer = document.getElementById('bk-cat-pills');
     catContainer.innerHTML = pricelistData.map((cat, idx) => `
       <button type="button" class="bk-cat-pill ${idx === bkCatIdx ? 'active' : ''}" data-cat="${idx}">
@@ -475,13 +995,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // 2. Рендер карток послуг обраної категорії
     const activeCat = pricelistData[bkCatIdx] || pricelistData[0];
     const listContainer = document.getElementById('bk-service-list');
     listContainer.innerHTML = activeCat.items.map((item, idx) => {
       const title = item.title[lang] || item.title.nl;
-      const note = item.note ? (item.note[lang] || item.note.nl) : '';
-      const meta = [item.duration, note].filter(Boolean).join(' • ');
+      const meta = getItemDuration(item, lang);
+      const prc = getItemPrice(item, lang);
 
       return `
         <button type="button" class="bk-service-card ${idx === bkItemIdx ? 'active' : ''}" data-item="${idx}">
@@ -490,7 +1009,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ${meta ? `<span class="bk-service-card__meta">${meta}</span>` : ''}
           </div>
           <div class="bk-service-card__right">
-            <span class="bk-service-card__price">${item.price}</span>
+            <span class="bk-service-card__price">${prc}</span>
             <span class="bk-service-card__check">&#10003;</span>
           </div>
         </button>
@@ -506,9 +1025,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const chosenItem = activeCat.items[bkItemIdx] || activeCat.items[0];
     const chosenTitle = chosenItem.title[lang] || chosenItem.title.nl;
-    document.getElementById('bk-step1-preview').innerHTML = `<strong>${chosenTitle}</strong> (${chosenItem.price})`;
+    const chosenPrice = getItemPrice(chosenItem, lang);
+    document.getElementById('bk-step1-preview').innerHTML = `<strong>${chosenTitle}</strong> (${chosenPrice})`;
 
-    // 3. Рендер дат
     const datesContainer = document.getElementById('bk-dates');
     const prevDateScroll = datesContainer.scrollLeft;
     datesContainer.innerHTML = workDays.map((dateObj, idx) => {
@@ -535,7 +1054,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // 4. Рендер часу з урахуванням даних із сервера
     const currentDayIso = toLocalIsoDate(workDays[selectedDateIdx]);
     const bookedTimesForDay = bookedSlotsCache[currentDayIso] || [];
 
@@ -567,18 +1085,16 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // 5. Живий чек на Кроці 3
     const fullDate = formatFullDate(workDays[selectedDateIdx], lang);
     document.getElementById('bk-mini-receipt').innerHTML = `
       <div class="bk-mini-receipt__main">
         <strong>${chosenTitle}</strong>
         <span>${fullDate}${selectedTimeStr ? ` • ${selectedTimeStr}` : ''}</span>
       </div>
-      <div class="bk-mini-receipt__price">${chosenItem.price}</div>
+      <div class="bk-mini-receipt__price">${chosenPrice}</div>
     `;
   }
 
-  // Навігація між кроками
   document.querySelectorAll('.bk-step').forEach(ind => {
     ind.addEventListener('click', () => {
       const targetStep = Number(ind.dataset.stepInd);
@@ -674,7 +1190,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape' && modal?.classList.contains('open')) closeBookingModal();
   });
 
-  // Відправка реального бронювання на PHP + MySQL
   const bookingForm = document.getElementById('booking-form');
   const submitBtn = document.getElementById('bk-submit');
 
@@ -688,8 +1203,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const chosenCat = pricelistData[bkCatIdx] || pricelistData[0];
     const chosenItem = chosenCat.items[bkItemIdx] || chosenCat.items[0];
     const serviceTitle = chosenItem.title[lang] || chosenItem.title.nl;
-    const servicePrice = chosenItem.price;
-    const serviceDuration = chosenItem.duration || '';
+    const servicePrice = getItemPrice(chosenItem, lang);
+    const serviceDuration = getItemDuration(chosenItem, lang);
 
     const dateObj = workDays[selectedDateIdx];
     const dateIso = toLocalIsoDate(dateObj);
@@ -721,7 +1236,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const result = await res.json();
 
-      // Якщо хтось встиг забрати цей час на 1 секунду раніше
       if (res.status === 409 || result.code === 'SLOT_TAKEN') {
         selectedTimeStr = "";
         await loadBookedSlotsForDate(dateIso);
@@ -735,7 +1249,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Додаємо щойно заброньований слот у локальний кеш
       if (!bookedSlotsCache[dateIso]) bookedSlotsCache[dateIso] = [];
       if (!bookedSlotsCache[dateIso].includes(selectedTimeStr)) {
         bookedSlotsCache[dateIso].push(selectedTimeStr);
@@ -772,7 +1285,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const waText = encodeURIComponent(t.waMsg(bookingId, serviceTitle, dateVal, selectedTimeStr, nameVal));
       waBtn.href = `https://wa.me/${SALON_WHATSAPP}?text=${waText}`;
 
-      // Очищаємо вибір часу для наступних записів
       selectedTimeStr = "";
 
       document.getElementById('booking-form').hidden = true;
